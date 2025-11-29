@@ -1049,6 +1049,7 @@ have_event:
 			break;
 		}
 		c->tty.mouse_drag_flag = 0;
+		c->tty.mouse_drag_start_where = 0;
 		c->tty.mouse_slider_mpos = -1;
 		goto out;
 	}
@@ -1076,6 +1077,16 @@ have_event:
 		if (c->tty.mouse_drag_update != NULL)
 			key = KEYC_DRAGGING;
 		else {
+			/*
+			 * For drag start, save where the drag began. For drag
+			 * updates, use the starting location instead of current
+			 * location. This prevents triggering border resize
+			 * when dragging from a pane over a border.
+			 */
+			if (c->tty.mouse_drag_flag == 0)
+				c->tty.mouse_drag_start_where = where;
+			else
+				where = c->tty.mouse_drag_start_where;
 			switch (MOUSE_BUTTONS(b)) {
 			case MOUSE_BUTTON_1:
 				if (where == PANE)
